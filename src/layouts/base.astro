@@ -8,17 +8,19 @@ import shareImage from '../images/darryl-snow.jpg'
 
 interface Props {
   title: string
+  /** Add the ProfilePage structured data (home page only). */
+  profile?: boolean
   description?: string
 }
 
-const { title, description = site.description } = Astro.props
+const { title, description = site.description, profile = false } = Astro.props
 const ogImage = await getImage({ src: shareImage, width: 200, format: 'jpg' })
 const ogImageUrl = new URL(ogImage.src, site.url).href
 
-const structuredData = {
-  '@context': 'http://schema.org',
+const person = {
   '@type': 'Person',
   name: site.title,
+  description: site.description,
   email: site.email,
   url: site.url,
   telephone: site.telephone,
@@ -112,6 +114,15 @@ const structuredData = {
   ],
 }
 
+// Google's ProfilePage format, so the home page can appear as a profile in search results.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  dateCreated: '2020-01-04',
+  dateModified: new Date().toISOString(),
+  mainEntity: person,
+}
+
 // Random snowy mountains along the bottom of the page (picked at build time).
 const randomUpTo = (n: number) => Math.ceil(Math.random() * n)
 const mountains = Array.from({ length: 5 }, () => ({
@@ -157,7 +168,7 @@ const mountains = Array.from({ length: 5 }, () => ({
       href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@200;600&display=swap"
     />
 
-    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    {profile && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
   </head>
   <body>
     <main>
