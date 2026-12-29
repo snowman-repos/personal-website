@@ -113,7 +113,7 @@ const facts: ReactNode[] = [
     <Emoji>🐶</Emoji>
   </>,
   <>
-    I have travelled to 31 countries.
+    I have travelled to 35 countries.
     <Emoji>🌏</Emoji>
   </>,
   <>
@@ -152,7 +152,7 @@ const facts: ReactNode[] = [
     <Emoji>🦷</Emoji>
   </>,
   <>
-    Despite over 38 years of practice, I&apos;m still no good at tying shoe laces.
+    Despite over 41 years of practice, I&apos;m still no good at tying shoe laces.
     <Emoji>👟</Emoji>
   </>,
   <>I once smuggled a 2.2m man into a music festival using a suitcase and a fake ID.</>,

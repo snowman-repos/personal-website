@@ -48,6 +48,18 @@ test('structured data is valid JSON', async () => {
   assert.equal(data.hasOccupation.name, 'Product Manager')
   assert.equal(data.hasOccupation.estimatedSalary, undefined)
   assert.equal(data.hasOccupation.occupationLocation, undefined)
+  assert.ok(data.hasOccupation.skills.includes('enterprise AI'))
+  assert.ok(data.hasOccupation.responsibilities.includes('team leadership'))
+  assert.ok(!data.knowsAbout.includes('PWA'))
+})
+
+test('random facts are up to date', async () => {
+  const source = await readFile(
+    new URL('../src/components/random-facts.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.match(source, /travelled to 35 countries/)
+  assert.match(source, /over 41 years of practice/)
 })
 
 test('no references to the old employer remain', async () => {
