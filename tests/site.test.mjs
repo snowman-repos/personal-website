@@ -50,6 +50,9 @@ test('structured data is valid JSON', async () => {
   assert.equal(data.hasOccupation.occupationLocation, undefined)
   assert.ok(data.hasOccupation.skills.includes('enterprise AI'))
   assert.ok(data.hasOccupation.responsibilities.includes('team leadership'))
+  assert.ok(data.hasOccupation.responsibilities.includes('planning team sizing and allocations'))
+  assert.ok(data.hasOccupation.responsibilities.includes('managing costs'))
+  assert.ok(data.hasOccupation.skills.includes('AI evaluation and quality'))
   assert.ok(!data.knowsAbout.includes('PWA'))
 })
 
