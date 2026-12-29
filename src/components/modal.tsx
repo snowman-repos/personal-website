@@ -21,9 +21,9 @@ const Modal = ({ isOpen, onClose }: Props) => {
       id="facts"
       className={`modal${isOpen ? ' is-open' : ''}`}
       role="dialog"
-      aria-modal="true"
+      aria-modal={isOpen}
       aria-label="Random facts about me"
-      aria-hidden={!isOpen}
+      inert={!isOpen}
     >
       <RandomFacts />
       <button type="button" className="modal__close" onClick={onClose} aria-label="Close" />

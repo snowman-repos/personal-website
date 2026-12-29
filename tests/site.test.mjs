@@ -38,7 +38,7 @@ test('structured data is valid JSON', async () => {
   const page = JSON.parse(match[1])
   assert.equal(page['@context'], 'https://schema.org')
   assert.equal(page['@type'], 'ProfilePage')
-  assert.match(page.dateCreated, /^\d{4}-\d{2}-\d{2}/)
+  assert.match(page.dateCreated, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
   assert.match(page.dateModified, /^\d{4}-\d{2}-\d{2}T/)
   const data = page.mainEntity
   assert.equal(data['@type'], 'Person')
@@ -92,6 +92,21 @@ test('the profile picture is an optimised image', async () => {
     html,
     /<img[^>]+alt="Darryl Snow"[^>]+src="\/_astro\/[^"]+\.webp"|<img[^>]+src="\/_astro\/[^"]+\.webp"[^>]+alt="Darryl Snow"/
   )
+})
+
+test('the closed facts pop-up is hidden from assistive tech', async () => {
+  const html = await read('index.html')
+  const modal = html.match(/<div[^>]*id="facts"[^>]*>/)[0]
+  assert.match(modal, /\binert\b/)
+  assert.doesNotMatch(modal, /aria-modal="true"/)
+})
+
+test('every id on each page is unique', async () => {
+  for (const page of ['index.html', '404.html']) {
+    const ids = [...(await read(page)).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
+    const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i)
+    assert.deepEqual(duplicates, [], `duplicate ids on ${page}`)
+  }
 })
 
 test('404 page exists with a link home', async () => {
