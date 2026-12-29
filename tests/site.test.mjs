@@ -35,8 +35,15 @@ test('structured data is valid JSON', async () => {
   const html = await read('index.html')
   const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
   assert.ok(match, 'JSON-LD block present')
-  const data = JSON.parse(match[1])
+  const page = JSON.parse(match[1])
+  assert.equal(page['@context'], 'https://schema.org')
+  assert.equal(page['@type'], 'ProfilePage')
+  assert.match(page.dateCreated, /^\d{4}-\d{2}-\d{2}/)
+  assert.match(page.dateModified, /^\d{4}-\d{2}-\d{2}T/)
+  const data = page.mainEntity
   assert.equal(data['@type'], 'Person')
+  assert.equal(data['@context'], undefined)
+  assert.match(data.description, /Open Government Products/)
   assert.equal(data.name, 'Darryl Snow')
   assert.equal(data.jobTitle, 'Product Manager')
   assert.equal(data.worksFor['@type'], 'Organization')
@@ -89,6 +96,7 @@ test('the profile picture is an optimised image', async () => {
 
 test('404 page exists with a link home', async () => {
   const html = await read('404.html')
+  assert.doesNotMatch(html, /application\/ld\+json/, 'no profile data on the 404 page')
   assert.match(html, /404: Not found/)
   assert.match(html, /href="\/"/)
 })
