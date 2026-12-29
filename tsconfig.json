@@ -1,15 +1,9 @@
 {
-  "include": ["./src/**/*"],
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src/**/*"],
+  "exclude": ["dist"],
   "compilerOptions": {
-    "module": "commonjs",
-    "target": "esnext",
-    "jsx": "react",
-    "lib": ["dom", "esnext"],
-    "strict": true,
-    "noEmit": true,
-    "isolatedModules": true,
-    "esModuleInterop": true,
-    "noUnusedLocals": false
-  },
-  "exclude": ["node_modules", "public", ".cache", "gatsby-config.js"]
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  }
 }

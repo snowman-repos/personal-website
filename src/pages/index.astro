@@ -1,0 +1,20 @@
+---
+import { getImage } from 'astro:assets'
+
+import Home from '../components/home'
+import Base from '../layouts/base.astro'
+import profile from '../images/darryl-snow.png'
+
+const image = await getImage({ src: profile, width: 200, format: 'webp' })
+---
+
+<Base title="Digital Product Manager">
+  <Home
+    client:load
+    image={{
+      src: image.src,
+      width: Number(image.attributes.width),
+      height: Number(image.attributes.height),
+    }}
+  />
+</Base>
