@@ -8,9 +8,12 @@ const read = (path) => readFile(new URL(path, dist), 'utf8')
 
 test('home page renders the core content', async () => {
   const html = await read('index.html')
-  assert.match(html, /<title>Darryl Snow \| Digital Product Manager<\/title>/)
+  assert.match(html, /<title>Darryl Snow \| Product Manager<\/title>/)
   assert.match(html, /<h1[^>]*>Darryl Snow<\/h1>/)
-  assert.match(html, /Digital Product Manager/)
+  assert.match(html, />Product Manager</)
+  assert.doesNotMatch(html, /Digital Product Manager/)
+  assert.match(html, /华语/)
+  assert.doesNotMatch(html, /中文|&#20013;/)
   assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/darrylsnow\/"/)
   assert.match(html, /href="https:\/\/github\.com\/snowman-repos"/)
   assert.match(html, /href="mailto:0nkn4ztf@anonaddy\.com"/)
@@ -22,7 +25,7 @@ test('home page has SEO and social meta tags', async () => {
   const html = await read('index.html')
   assert.match(html, /<html lang="en"/)
   assert.match(html, /<meta name="description" content="[^"]+"/)
-  assert.match(html, /<meta property="og:title" content="Digital Product Manager"/)
+  assert.match(html, /<meta property="og:title" content="Product Manager"/)
   assert.match(html, /<meta property="og:image" content="https:\/\/darrylsnow\.com\/[^"]+"/)
   assert.match(html, /<meta name="twitter:card" content="summary"/)
   assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest"/)
@@ -35,6 +38,30 @@ test('structured data is valid JSON', async () => {
   const data = JSON.parse(match[1])
   assert.equal(data['@type'], 'Person')
   assert.equal(data.name, 'Darryl Snow')
+  assert.equal(data.jobTitle, 'Product Manager')
+  assert.equal(data.worksFor['@type'], 'Organization')
+  assert.equal(data.worksFor.name, 'Open Government Products')
+  assert.equal(data.worksFor.url, 'https://www.open.gov.sg/')
+  assert.equal(data.worksFor.address.postalCode, '189554')
+  assert.equal(data.worksFor.telephone, undefined)
+  assert.equal(data.telephone, '+65 9164 8926')
+  assert.equal(data.hasOccupation.name, 'Product Manager')
+  assert.equal(data.hasOccupation.estimatedSalary, undefined)
+  assert.equal(data.hasOccupation.occupationLocation, undefined)
+})
+
+test('no references to the old employer remain', async () => {
+  for (const page of ['index.html', '404.html']) {
+    assert.doesNotMatch(await read(page), /Pivotal|WeWork|Mountain View|tanzu/i)
+  }
+})
+
+test('description names the current employer', async () => {
+  const html = await read('index.html')
+  assert.match(
+    html,
+    /<meta name="description" content="Darryl is a product manager at Open Government Products, Singapore\."/
+  )
 })
 
 test('the profile picture is an optimised image', async () => {

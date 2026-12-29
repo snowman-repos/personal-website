@@ -14,7 +14,7 @@ const Intro = ({ image, onPictureClick }: Props) => (
     </div>
     <div>
       <h1>Darryl Snow</h1>
-      <p className="intro__tagline">Digital Product Manager</p>
+      <p className="intro__tagline">Product Manager</p>
       <SocialLinks />
       <MetaInfo />
     </div>

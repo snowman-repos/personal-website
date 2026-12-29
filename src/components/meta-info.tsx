@@ -42,7 +42,7 @@ const MetaInfo = () => {
       </li>
       <li>
         <Icon icon="success" />
-        &#20013;&#25991;
+        华语
       </li>
     </ul>
   )
