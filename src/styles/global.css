@@ -357,15 +357,14 @@ template {
 
 /* CUSTOM STYLES */
 
-@import url('https://fonts.googleapis.com/css?family=Work+Sans:200,600&display=swap');
-
 :root {
   --colors-background: #fafafa;
   --colors-body-text: #333;
   --colors-highlight: #01a78f;
   --colors-icons: #999;
-  --fonts-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  --fonts-body:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell,
+    'Helvetica Neue', sans-serif;
   --fonts-heading: 'Work Sans', sans-serif;
   --spacing: 2rem;
   --z-index-page-content: 2;

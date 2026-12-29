@@ -1,0 +1,167 @@
+---
+import { getImage } from 'astro:assets'
+
+import '../styles/global.css'
+import '../styles/components.css'
+import { site } from '../site'
+import shareImage from '../images/darryl-snow.jpg'
+
+interface Props {
+  title: string
+  description?: string
+}
+
+const { title, description = site.description } = Astro.props
+const ogImage = await getImage({ src: shareImage, width: 200, format: 'jpg' })
+const ogImageUrl = new URL(ogImage.src, site.url).href
+
+const structuredData = {
+  '@context': 'http://schema.org',
+  '@type': 'Person',
+  name: site.title,
+  email: site.email,
+  url: site.url,
+  telephone: site.telephone,
+  image: ogImageUrl,
+  jobTitle: 'Senior Product Manager',
+  worksFor: 'Pivotal',
+  workLocation: {
+    '@type': 'Place',
+    address: {
+      '@type': 'PostalAddress',
+      addressCountry: 'Singapore',
+      streetAddress: '109 North Bridge Rd, Level 6 WeWork Funan',
+      postalCode: '179097',
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: '1.2913416', longitude: '103.8481462' },
+    logo: 'https://d1fto35gcfffzn.cloudfront.net/tanzu/labs-logo-tanzu-style.svg',
+    telephone: '+65 6817 5030',
+  },
+  hasOccupation: {
+    '@type': 'Occupation',
+    name: 'Digital Product Manager',
+    description:
+      'Solving unseen problems. Overseeing the entire life cycle of a product, from discovery through inception to delivery and optimization.',
+    qualifications: 'A-CSPO',
+    estimatedSalary: {
+      '@type': 'MonetaryAmountDistribution',
+      name: 'base',
+      currency: 'USD',
+      unitText: 'YEAR',
+      percentile10: '65000',
+      percentile25: '86000',
+      median: '107000',
+      percentile75: '128000',
+      percentile90: '150000',
+    },
+    occupationLocation: [{ '@type': 'City', name: 'Mountain View' }],
+    responsibilities: [
+      'product strategy',
+      'prioritization',
+      'facilitation',
+      'stakeholder management',
+      'lean planning',
+      'data analysis',
+      'reporting',
+    ],
+    skills: [
+      'product mindset',
+      'problem solving',
+      'leadership',
+      'communication',
+      'decisiveness',
+      'technical understanding',
+      'marketing',
+      'prioritization',
+      'proactivity',
+      'conflict mediation',
+      'agile',
+      'business acumen',
+      'persuasion',
+      'negotiation',
+    ],
+  },
+  alumniOf: 'University of Manchester',
+  gender: 'male',
+  sameAs: ['https://www.linkedin.com/in/darrylsnow/', 'https://github.com/snowman-repos'],
+  knowsLanguage: [
+    { '@type': 'Language', name: 'English', alternateName: 'en' },
+    { '@type': 'Language', name: 'Chinese', alternateName: 'zh' },
+  ],
+  knowsAbout: [
+    'Web technology',
+    'Web apps',
+    'PWA',
+    'Progressive Web Apps',
+    'Product Management',
+    'Product Strategy',
+    'Beer',
+    'Brewing',
+    'Cooking',
+    'China',
+    'Sichuan food',
+    'Investing',
+  ],
+}
+
+// Random snowy mountains along the bottom of the page (picked at build time).
+const randomUpTo = (n: number) => Math.ceil(Math.random() * n)
+const mountains = Array.from({ length: 5 }, () => ({
+  '--color': `rgb(${220 + randomUpTo(20)}, ${220 + randomUpTo(20)}, ${240 + randomUpTo(10)})`,
+  '--height': `${1 + randomUpTo(5)}rem`,
+  '--left': `${-20 + randomUpTo(120)}%`,
+  '--left-width': `${10 + randomUpTo(10)}vw`,
+  '--right-width': `${10 + randomUpTo(10)}vw`,
+}))
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${site.title} | ${title}`}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#01a78f" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, site.url).href} />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:url" content={site.url} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:creator" content={site.author} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@200;600&display=swap"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <main>
+      <slot />
+    </main>
+    <div class="mountains" aria-hidden="true">
+      {mountains.map((style) => <div class="mountain" style={style} />)}
+    </div>
+    <footer class="footer">
+      &copy;{new Date().getFullYear()}&nbsp;<a class="footer__link" href={`mailto:${site.email}`}
+        >Darryl Snow</a
+      >
+    </footer>
+  </body>
+</html>

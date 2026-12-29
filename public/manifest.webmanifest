@@ -1,0 +1,12 @@
+{
+  "name": "Darryl Snow",
+  "short_name": "Darryl Snow",
+  "start_url": "/",
+  "background_color": "#01a78f",
+  "theme_color": "#01a78f",
+  "display": "minimal-ui",
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,67 @@
+// Smoke tests for the built site. Run with `npm test` (builds first).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile, access } from 'node:fs/promises'
+
+const dist = new URL('../dist/', import.meta.url)
+const read = (path) => readFile(new URL(path, dist), 'utf8')
+
+test('home page renders the core content', async () => {
+  const html = await read('index.html')
+  assert.match(html, /<title>Darryl Snow \| Digital Product Manager<\/title>/)
+  assert.match(html, /<h1[^>]*>Darryl Snow<\/h1>/)
+  assert.match(html, /Digital Product Manager/)
+  assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/darrylsnow\/"/)
+  assert.match(html, /href="https:\/\/github\.com\/snowman-repos"/)
+  assert.match(html, /href="mailto:0nkn4ztf@anonaddy\.com"/)
+  assert.match(html, /Singapore/)
+  assert.match(html, /<svg/, 'icons are inlined')
+})
+
+test('home page has SEO and social meta tags', async () => {
+  const html = await read('index.html')
+  assert.match(html, /<html lang="en"/)
+  assert.match(html, /<meta name="description" content="[^"]+"/)
+  assert.match(html, /<meta property="og:title" content="Digital Product Manager"/)
+  assert.match(html, /<meta property="og:image" content="https:\/\/darrylsnow\.com\/[^"]+"/)
+  assert.match(html, /<meta name="twitter:card" content="summary"/)
+  assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest"/)
+})
+
+test('structured data is valid JSON', async () => {
+  const html = await read('index.html')
+  const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+  assert.ok(match, 'JSON-LD block present')
+  const data = JSON.parse(match[1])
+  assert.equal(data['@type'], 'Person')
+  assert.equal(data.name, 'Darryl Snow')
+})
+
+test('the profile picture is an optimised image', async () => {
+  const html = await read('index.html')
+  assert.match(
+    html,
+    /<img[^>]+alt="Darryl Snow"[^>]+src="\/_astro\/[^"]+\.webp"|<img[^>]+src="\/_astro\/[^"]+\.webp"[^>]+alt="Darryl Snow"/
+  )
+})
+
+test('404 page exists with a link home', async () => {
+  const html = await read('404.html')
+  assert.match(html, /404: Not found/)
+  assert.match(html, /href="\/"/)
+})
+
+test('old Gatsby service worker is replaced by a self-removing one', async () => {
+  const sw = await read('sw.js')
+  assert.match(sw, /unregister\(\)/)
+  assert.match(sw, /caches\.delete/)
+})
+
+test('manifest and favicons are published', async () => {
+  const manifest = JSON.parse(await read('manifest.webmanifest'))
+  assert.equal(manifest.name, 'Darryl Snow')
+  for (const icon of manifest.icons) {
+    await access(new URL(icon.src.replace(/^\//, ''), dist))
+  }
+  await access(new URL('favicon.ico', dist))
+})

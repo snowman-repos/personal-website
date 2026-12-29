@@ -1,48 +1,27 @@
-import React from 'react'
-import styled from 'styled-components'
+import { useEffect, useState } from 'react'
 
 import Icon from './icon'
 
-const List = styled.ul`
-  font-size: 1.25em;
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: 1fr 1fr;
-  grid-template-columns: 1fr 1fr;
-  grid-row-gap: 0.5em;
-  padding-top: 0.5rem;
-  margin: 0 auto;
-  transition: 0.3s 0.15s opacity ease-in-out;
-  width: 20rem;
+const getTime = (): string =>
+  new Date().toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Singapore',
+  })
 
-  & svg {
-    fill: var(--colors-highlight);
-  }
+const MetaInfo = () => {
+  // Rendered empty at build time, then filled in the browser so it never shows a stale time.
+  const [time, setTime] = useState('')
 
-  @media (min-width: 55rem) {
-    margin: 0;
-  }
-
-  .is-fixed & {
-    opacity: 0;
-    pointer-events: none;
-    transition: 0.15s opacity ease-in-out;
-  }
-`
-
-const getTime = (): string => {
-  const asiaTimeString: string = new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' })
-  const asiaTimeDate: Date = new Date(asiaTimeString)
-  return `${`0${asiaTimeDate.getHours()}`.slice(-2)}:${`0${asiaTimeDate.getMinutes()}`.slice(-2)}`
-}
-
-const MetaInfo = (): React.ReactElement => {
-  const [time, setTime] = React.useState(getTime())
-  setInterval(() => {
+  useEffect(() => {
     setTime(getTime())
-  }, 60000)
+    const timer = setInterval(() => setTime(getTime()), 60000)
+    return () => clearInterval(timer)
+  }, [])
+
   return (
-    <List className="o-list--unstyled">
+    <ul className="o-list--unstyled meta-info">
       <li>
         <Icon icon="placeholder" />
         <a
@@ -55,7 +34,7 @@ const MetaInfo = (): React.ReactElement => {
       </li>
       <li>
         <Icon icon="time" />
-        {time}
+        <time>{time}</time>
       </li>
       <li>
         <Icon icon="success" />
@@ -65,7 +44,7 @@ const MetaInfo = (): React.ReactElement => {
         <Icon icon="success" />
         &#20013;&#25991;
       </li>
-    </List>
+    </ul>
   )
 }
 
